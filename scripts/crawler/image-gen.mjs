@@ -1,12 +1,8 @@
-// Resolves a featured image for a crawled article, ported from mcn-singapore's
-// src/lib/crawler/image-gen.ts. Same three-tier fallback (source photo -> Gemini illustration ->
-// kie.ai illustration), same non-fatal/never-throws contract. The illustration prompt's palette
-// and art direction match 寰球 500 (worldbest500) -- ink #1A1A1A / ivory #F5F0E8 / gold #B89968 /
-// wine #6B0F1A, a serious financial-editorial register.
-
-
+// Automated crawls use resolveSourceArticleImage: validated source photos only.
+// resolveArticleImage and the generation helpers are retained for explicit editorial use.
 import { GoogleGenAI } from "@google/genai";
 import { randomUUID } from "node:crypto";
+import { downloadSourceImage, resolveSourceImages } from "./source-images.mjs";
 import { supabase } from "./lib/supabase.mjs";
 import { getErrorMessage } from "./lib/errors.mjs";
 
@@ -47,25 +43,19 @@ async function uploadBufferToStorage(buffer, contentType) {
  * source page's reported "main image" turned out to be a small logo graphic.
  * @param {string} sourceImageUrl
  */
-export async function fetchAndUploadSourceImage(sourceImageUrl) {
-  try {
-    const res = await fetch(sourceImageUrl);
-    if (!res.ok) return null;
+export async function fetchAndUploadSourceImage(sourceImageUrl, sourceUrl) {
+  const photo = await downloadSourceImage(sourceImageUrl, sourceUrl);
+  return photo ? uploadBufferToStorage(photo.buffer, photo.contentType) : null;
+}
 
-    const contentType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-    if (!(contentType in EXTENSION_BY_CONTENT_TYPE)) {
-      console.log(
-        `[crawler] source image at ${sourceImageUrl} is not a real photo (content-type: "${contentType || "none"}") — falling back to AI illustration`,
-      );
-      return null;
-    }
-
-    const arrayBuffer = await res.arrayBuffer();
-    return await uploadBufferToStorage(Buffer.from(arrayBuffer), contentType);
-  } catch (err) {
-    console.error("[crawler] fetchAndUploadSourceImage failed:", err instanceof Error ? err.message : err);
-    return null;
-  }
+/**
+ * Scraped news must use a source photo; no generated substitute.
+ * @param {string[]} sourceImageUrls
+ * @param {string} sourceUrl
+ * @returns {Promise<string|null>}
+ */
+export async function resolveSourceArticleImage(sourceImageUrls, sourceUrl) {
+  return resolveSourceImages(sourceImageUrls, sourceUrl, uploadBufferToStorage);
 }
 
 /** @param {string} title @param {string} imageAlt @returns {string} */

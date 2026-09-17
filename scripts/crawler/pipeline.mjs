@@ -21,7 +21,7 @@ import { getErrorMessage } from "./lib/errors.mjs";
 import { todayWB } from "./lib/dates.mjs";
 import { SOURCES } from "./sources/index.mjs";
 import { rewriteArticleContent, generateSeoMetadataWithRetry } from "./rewrite.mjs";
-import { resolveArticleImage } from "./image-gen.mjs";
+import { resolveSourceArticleImage } from "./image-gen.mjs";
 import { runSafetyGate } from "./safety-gate.mjs";
 
 const MAX_CANDIDATES_PER_SOURCE = 12;
@@ -159,8 +159,11 @@ export async function runCrawlCycle({ dryRun = false } = {}) {
   const excerpt = seo?.excerpt ?? metaDescription;
 
   const imageUrl = await runStage("image-resolution", () =>
-    resolveArticleImage(selected.article.imageUrl, rewrite.title, rewrite.imageAlt),
+    resolveSourceArticleImage(selected.article.imageUrls, selected.sourceUrl),
   );
+  if (!imageUrl) {
+    return { status: "image-failed", source: selected.source.id, sourceUrl: selected.sourceUrl, reason: "No usable original source photo found." };
+  }
 
   const gate = await runStage("safety-gate", () =>
     runSafetyGate(rewrite.fullText, selected.article.bodyText, { metaTitle, metaDescription }),
@@ -183,7 +186,7 @@ export async function runCrawlCycle({ dryRun = false } = {}) {
     publish_date: todayWB(),
     body: rewrite.fullText,
     internal_links: rewrite.internalLinks,
-    image_alt: rewrite.imageAlt,
+    image_alt: selected.article.title,
     image_url: imageUrl,
     source: selected.source.id,
     source_url: selected.sourceUrl,

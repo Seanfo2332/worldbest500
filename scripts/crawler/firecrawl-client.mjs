@@ -2,22 +2,13 @@
 // src/lib/crawler/firecrawl-client.ts. Firecrawl handles JS-rendering and anti-bot bypass
 // server-side -- needed for the trade sources, same as every other MCN Group crawler.
 import Firecrawl from "@mendable/firecrawl-js";
+import { extractSourceImageUrls } from "./source-images.mjs";
 
 if (!process.env.FIRECRAWL_API_KEY) {
   console.warn("Warning: FIRECRAWL_API_KEY is not set. The article crawler will not work.");
 }
 
 const firecrawl = new Firecrawl({ apiKey: process.env.FIRECRAWL_API_KEY || "" });
-
-// Generic CMS fallback images ("no real photo for this article, here's our site logo/social-share
-// graphic instead") aren't real content photos -- same filter as Singapore's version.
-const GENERIC_IMAGE_PATTERN =
-  /\/(default|placeholder|fallback|no[_-]?image|share|social|og)[_-]?(image|photo|share|social|thumb)?\.(png|jpe?g|webp|gif)$/i;
-
-/** @param {string} url @returns {boolean} */
-function isGenericPlaceholderImage(url) {
-  return GENERIC_IMAGE_PATTERN.test(url);
-}
 
 /**
  * Discover the article links currently on a listing page (a site homepage or section index).
@@ -83,11 +74,11 @@ const MIN_ARTICLE_CHARS = 400;
  * error, an error/challenge page, too-thin content) rather than throwing, so callers can just
  * skip to the next candidate.
  * @param {string} url
- * @returns {Promise<{ title: string, bodyText: string, imageUrl: string | null, publishedAt: string | null } | null>}
+ * @returns {Promise<{ title: string, bodyText: string, imageUrls: string[], imageUrl: string | null, publishedAt: string | null } | null>}
  */
 export async function scrapeArticle(url) {
   try {
-    const doc = await firecrawl.scrape(url, { formats: ["markdown"], onlyMainContent: true });
+    const doc = await firecrawl.scrape(url, { formats: ["markdown", "html", "images"], onlyMainContent: true });
     const bodyText = doc.markdown?.trim();
     if (!bodyText) return null;
 
@@ -99,10 +90,10 @@ export async function scrapeArticle(url) {
     const title = doc.metadata?.title?.trim() || doc.metadata?.ogTitle?.trim();
     if (!title) return null;
 
-    const rawImageUrl = doc.metadata?.ogImage?.trim() || doc.images?.[0] || null;
-    const imageUrl = rawImageUrl && !isGenericPlaceholderImage(rawImageUrl) ? rawImageUrl : null;
+    const imageUrls = extractSourceImageUrls(doc, url);
+    const imageUrl = imageUrls[0] ?? null;
 
-    return { title, bodyText, imageUrl, publishedAt: extractPublishedAt(doc.metadata) };
+    return { title, bodyText, imageUrls, imageUrl, publishedAt: extractPublishedAt(doc.metadata) };
   } catch (err) {
     console.error(`[crawler] scrapeArticle failed for ${url}:`, getMessage(err));
     return null;

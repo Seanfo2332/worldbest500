@@ -19,7 +19,7 @@ try {
   // Fails the GitHub Actions run (non-zero exit) only for genuine failures -- "no-candidate"
   // (every source had nothing fresh this week) is an expected, non-error outcome and should not
   // turn the workflow red.
-  if (result.status === "not-configured" || result.status === "rewrite-failed") {
+  if (result.status === "not-configured" || result.status === "rewrite-failed" || result.status === "image-failed") {
     process.exit(1);
   }
 } catch (error) {

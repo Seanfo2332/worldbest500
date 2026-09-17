@@ -6,6 +6,7 @@
  * @typedef {Object} FetchedArticle
  * @property {string} title
  * @property {string} bodyText - clean markdown from Firecrawl
+ * @property {string[]} imageUrls - ordered original source-photo candidates
  * @property {string | null} imageUrl
  * @property {string | null} publishedAt - ISO 8601 publish timestamp from the source page's
  *   metadata, or null if the page exposes no parseable date

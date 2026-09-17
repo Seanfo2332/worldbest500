@@ -4,12 +4,15 @@
   "type": "module",
   "version": "1.0.0",
   "scripts": {
-    "crawl": "node run.mjs"
+    "crawl": "node run.mjs",
+    "test:images": "node --test image-pipeline.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
     "@google/genai": "^2.15.0",
     "@mendable/firecrawl-js": "^4.32.0",
-    "@supabase/supabase-js": "^2.111.0"
+    "@supabase/supabase-js": "^2.111.0",
+    "cheerio": "1.2.0",
+    "sharp": "0.34.5"
   }
 }
