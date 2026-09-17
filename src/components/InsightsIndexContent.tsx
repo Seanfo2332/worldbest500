@@ -2,7 +2,6 @@
 
 import { useLanguage } from "@/context/LanguageContext";
 import { PageHero } from "./PageHero";
-import { CoverStories } from "./CoverStories";
 import { Insights } from "./Insights";
 
 export function InsightsIndexContent() {
@@ -15,7 +14,6 @@ export function InsightsIndexContent() {
         title={t("insights.heading")}
         subtitle={t("insightspage.subtitle")}
       />
-      <CoverStories showViewAll={false} />
       <Insights variant="index" />
     </>
   );

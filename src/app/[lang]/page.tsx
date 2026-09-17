@@ -2,7 +2,6 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { ListsArchitecture } from "@/components/ListsArchitecture";
 import { RankingTable } from "@/components/RankingTable";
-import { CoverStories } from "@/components/CoverStories";
 import { Mission } from "@/components/Mission";
 import { MethodologyStrip } from "@/components/MethodologyStrip";
 import { Stats } from "@/components/Stats";
@@ -18,7 +17,6 @@ export default function Home() {
         <Hero />
         <ListsArchitecture />
         <RankingTable />
-        <CoverStories />
         <Mission />
         <MethodologyStrip />
         <Stats />
