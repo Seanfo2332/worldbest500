@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { jsonLdHtml } from "@/lib/jsonLd";
 import type { Lang } from "@/lib/i18n";
 import { buildLocaleMetadata, SITE_URL } from "@/lib/metadata";
 import { Header } from "@/components/Header";
@@ -77,7 +78,7 @@ export default async function ArticlePage({
     <div className="flex flex-1 flex-col">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(articleSchema) }}
       />
       <Header />
       <main className="flex-1">
