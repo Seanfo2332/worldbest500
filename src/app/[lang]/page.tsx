@@ -8,6 +8,7 @@ import { Stats } from "@/components/Stats";
 import { Insights } from "@/components/Insights";
 import { NominationCTA } from "@/components/NominationCTA";
 import { Footer } from "@/components/Footer";
+import { allInsightCards } from "@/lib/publishedInsights";
 
 export default function Home() {
   return (
@@ -20,7 +21,7 @@ export default function Home() {
         <Mission />
         <MethodologyStrip />
         <Stats />
-        <Insights limit={6} />
+        <Insights items={allInsightCards()} limit={6} />
         <NominationCTA />
       </main>
       <Footer />

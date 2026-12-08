@@ -48,3 +48,7 @@ dev-err.log
 
 # local tool config
 .impeccable/
+
+# made at every build from content/insights (scripts/build-insights.js)
+/src/data/published-insights.json
+__pycache__/

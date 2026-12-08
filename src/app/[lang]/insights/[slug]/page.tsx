@@ -6,17 +6,20 @@ import { buildLocaleMetadata, SITE_URL } from "@/lib/metadata";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ArticleDetail } from "@/components/ArticleDetail";
-import { findArticleBySlugAsync, getAllArticleSlugs } from "@/lib/articles";
+import { findArticleBySlug, getAllArticleSlugs } from "@/lib/articles";
+import { findPublishedArticle, publishedSlugs } from "@/lib/publishedInsights";
 
-// Curated slugs are pre-rendered; auto-crawled 洞察 (added to Supabase after build) render
-// on-demand -- dynamicParams (the App Router default, set explicitly here) allows a slug that
-// isn't in generateStaticParams to be rendered at request time.
-export const dynamicParams = true;
-// Without this a page is kept for good, so an edited or deleted article would never change.
-export const revalidate = 60;
+// Every article is known when the website is built (saving in /admin starts a new build), so all
+// pages are pre-rendered and any other address is "not found".
+export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getAllArticleSlugs().map((slug) => ({ slug }));
+  return [...new Set([...getAllArticleSlugs(), ...publishedSlugs()])].map((slug) => ({ slug }));
+}
+
+// A built-in piece wins over a saved article with the same address.
+function findAnyArticle(slug: string) {
+  return findArticleBySlug(slug) ?? findPublishedArticle(slug);
 }
 
 export async function generateMetadata({
@@ -25,7 +28,7 @@ export async function generateMetadata({
   params: Promise<{ lang: string; slug: string }>;
 }): Promise<Metadata> {
   const { lang, slug } = await params;
-  const article = await findArticleBySlugAsync(slug);
+  const article = findAnyArticle(slug);
   if (!article) return {};
 
   const isEn = lang === "en";
@@ -43,7 +46,7 @@ export default async function ArticlePage({
   params: Promise<{ lang: string; slug: string }>;
 }) {
   const { lang, slug } = await params;
-  const article = await findArticleBySlugAsync(slug);
+  const article = findAnyArticle(slug);
 
   if (!article) {
     notFound();

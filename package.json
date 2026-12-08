@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/build-insights.js && next dev",
+    "build": "node scripts/build-insights.js && node scripts/next-build.js",
     "start": "next start",
     "lint": "eslint"
   },
@@ -13,8 +13,7 @@
     "gsap": "^3.15.0",
     "next": "16.2.9",
     "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "@supabase/supabase-js": "^2.111.0"
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

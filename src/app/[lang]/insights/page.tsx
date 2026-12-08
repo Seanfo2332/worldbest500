@@ -4,6 +4,7 @@ import { buildLocaleMetadata } from "@/lib/metadata";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { InsightsIndexContent } from "@/components/InsightsIndexContent";
+import { allInsightCards } from "@/lib/publishedInsights";
 
 export async function generateMetadata({
   params,
@@ -27,7 +28,7 @@ export default function InsightsPage() {
     <div className="flex flex-1 flex-col">
       <Header />
       <main className="flex-1">
-        <InsightsIndexContent />
+        <InsightsIndexContent items={allInsightCards()} />
       </main>
       <Footer />
     </div>

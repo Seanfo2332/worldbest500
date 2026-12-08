@@ -20,10 +20,6 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
-  // The admin is shared by every website in the group; this opens it on this website.
-  async redirects() {
-    return [{ source: "/admin", destination: "https://www.mcnsingapore.com/admin?site=WB500", permanent: false }];
-  },
   // Default locale ("zh") is served unprefixed (e.g. "/", "/the-500"),
   // internally mapped to the "/zh/..." route. "/en/..." matches the
   // "/[lang]" dynamic segment directly and needs no rewrite. Rewrites mask
@@ -35,9 +31,13 @@ const nextConfig: NextConfig = {
   // before the rewrite ever has a chance to apply.
   //
   // See src/app/[lang]/layout.tsx for the locale-aware root layout.
+  //
+  // "/admin" is this website's own article admin (public/admin). It has to be a "beforeFiles"
+  // rewrite too, for the same reason: "/[lang]" would otherwise take "admin" for a language.
   async rewrites() {
     return {
       beforeFiles: [
+        { source: "/admin", destination: "/admin/index.html" },
         ...ZH_ROUTES.map((path) => ({
           source: path,
           destination: path === "/" ? "/zh" : `/zh${path}`,

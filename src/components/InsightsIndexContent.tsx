@@ -1,10 +1,11 @@
 "use client";
 
 import { useLanguage } from "@/context/LanguageContext";
+import type { InsightEntry } from "@/data/insights";
 import { PageHero } from "./PageHero";
 import { Insights } from "./Insights";
 
-export function InsightsIndexContent() {
+export function InsightsIndexContent({ items }: { items: InsightEntry[] }) {
   const { t } = useLanguage();
 
   return (
@@ -14,7 +15,7 @@ export function InsightsIndexContent() {
         title={t("insights.heading")}
         subtitle={t("insightspage.subtitle")}
       />
-      <Insights variant="index" />
+      <Insights items={items} variant="index" />
     </>
   );
 }

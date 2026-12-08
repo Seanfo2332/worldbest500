@@ -1,5 +1,5 @@
 // Turns an article's lines into what the page draws. "## " marks a section heading (added when the
-// sections are flattened, see crawledInsights.ts); the article editor saves a small heading as
+// sections are flattened, see published-insights.mjs); the article editor saves a small heading as
 // "### text" and a bullet point as "• text".
 
 /**
