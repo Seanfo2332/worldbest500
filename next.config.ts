@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  // The admin is shared by every website in the group; this opens it on this website.
+  async redirects() {
+    return [{ source: "/admin", destination: "https://www.mcnsingapore.com/admin?site=WB500", permanent: false }];
+  },
   // Default locale ("zh") is served unprefixed (e.g. "/", "/the-500"),
   // internally mapped to the "/zh/..." route. "/en/..." matches the
   // "/[lang]" dynamic segment directly and needs no rewrite. Rewrites mask

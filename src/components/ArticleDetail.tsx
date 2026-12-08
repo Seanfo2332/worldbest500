@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { getRelatedArticles, type Article } from "@/lib/articles";
+import { ArticleBlocks } from "./ArticleBlocks";
 import { Reveal } from "./Reveal";
 
 interface ArticleDetailProps {
@@ -61,9 +62,7 @@ export function ArticleDetail({ article }: ArticleDetailProps) {
           delay={0.15}
           className="font-sans-cn mt-10 space-y-5 text-sm leading-7 text-ivory/80 md:text-base"
         >
-          {(isEn ? article.bodyEn : article.body).map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
-          ))}
+          <ArticleBlocks lines={isEn ? article.bodyEn : article.body} />
         </Reveal>
       </div>
 

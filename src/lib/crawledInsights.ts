@@ -26,17 +26,18 @@ function sectionsOf(value: unknown): Section[] {
       heading: typeof s?.heading === "string" ? s.heading.trim() : "",
       paragraphs: asStrings(s?.paragraphs).map((p) => p.trim()).filter(Boolean),
     }))
-    .filter((s) => s.heading && s.paragraphs.length > 0);
+    .filter((s) => s.paragraphs.length > 0);
 }
 
-/** Flat reading body: standfirst, then each section as a heading paragraph + its paragraphs. */
+/** Flat reading body: standfirst, then each section as a "## " heading line + its paragraphs. */
 function bodyFrom(row: Record<string, unknown>): string[] {
   const standfirst = typeof row.standfirst === "string" ? row.standfirst.trim() : "";
   const sections = sectionsOf(row.sections);
   if (sections.length === 0) return [standfirst, ...asStrings(row.body)].filter(Boolean);
   const out: string[] = [];
   if (standfirst) out.push(standfirst);
-  for (const s of sections) out.push(s.heading, ...s.paragraphs);
+  // Text typed before the first heading has none of its own.
+  for (const s of sections) out.push(...(s.heading ? [`## ${s.heading}`] : []), ...s.paragraphs);
   return out;
 }
 

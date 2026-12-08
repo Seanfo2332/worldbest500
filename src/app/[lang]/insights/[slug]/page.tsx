@@ -12,6 +12,8 @@ import { findArticleBySlugAsync, getAllArticleSlugs } from "@/lib/articles";
 // on-demand -- dynamicParams (the App Router default, set explicitly here) allows a slug that
 // isn't in generateStaticParams to be rendered at request time.
 export const dynamicParams = true;
+// Without this a page is kept for good, so an edited or deleted article would never change.
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return getAllArticleSlugs().map((slug) => ({ slug }));
@@ -57,7 +59,8 @@ export default async function ArticlePage({
     "@type": "Article",
     headline: isEn ? article.titleEn : article.title,
     description: isEn ? article.excerptEn : article.excerpt,
-    image: `${SITE_URL}${article.image}`,
+    // Uploaded photos already have a full address; the built-in ones are paths on this website.
+    image: new URL(article.image, SITE_URL).toString(),
     datePublished: article.date.replaceAll(".", "-"),
     author: {
       "@type": "Organization",
