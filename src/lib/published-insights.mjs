@@ -1,12 +1,13 @@
-// Turns the rows written by scripts/build-insights.js into what the pages use. Published articles are
-// Chinese-only: every English field repeats the Chinese text, so the bilingual components need no
-// special case.
+// Turns the rows written by scripts/build-insights.js into what the pages use. Articles written in /admin are
+// Chinese-only: every English field repeats the Chinese text, so the bilingual components need no special case.
+// The 4 articles that used to be written into src/data/insights.ts keep their English version (row.english) for
+// as long as their Chinese title and text are unchanged.
 
 /**
  * @typedef {{ heading: string, paragraphs: string[] }} PublishedSection
  * @typedef {{ slug: string, category: string, title: string, excerpt: string, date: string,
  *   standfirst: string, body: string[], sections: PublishedSection[], imageUrl: string,
- *   imageSmall?: string }} PublishedRow
+ *   imageSmall?: string, english?: { category: string, title: string, excerpt: string, body: string[] } | null }} PublishedRow
  */
 
 const DEFAULT_CATEGORY = "企业聚焦";
@@ -24,32 +25,33 @@ function bodyLines(row) {
   return [row.standfirst, ...text].filter(Boolean);
 }
 
-/** @param {PublishedRow} row @param {string[]} body */
-function toEntry(row, body) {
+/** @param {PublishedRow} row @param {string[]} body @param {boolean} withText */
+function toEntry(row, body, withText) {
   const category = row.category || DEFAULT_CATEGORY;
+  const english = row.english || null;
   return {
     href: `/insights/${row.slug}`,
     category,
-    categoryEn: category,
+    categoryEn: english?.category || category,
     title: row.title,
-    titleEn: row.title,
+    titleEn: english?.title || row.title,
     date: row.date,
     excerpt: row.excerpt,
-    excerptEn: row.excerpt,
+    excerptEn: english?.excerpt || row.excerpt,
     body,
-    bodyEn: body,
+    bodyEn: english && withText ? english.body : body,
     image: row.imageUrl,
   };
 }
 
 /** @param {PublishedRow} row The whole article, for its own page. */
 export function toArticle(row) {
-  return { slug: row.slug, ...toEntry(row, bodyLines(row)) };
+  return { slug: row.slug, ...toEntry(row, bodyLines(row), true) };
 }
 
 /** @param {PublishedRow} row A list card: no article text, and the small photo when there is one. */
 export function toCard(row) {
-  return { ...toEntry(row, []), image: row.imageSmall || row.imageUrl };
+  return { ...toEntry(row, [], false), image: row.imageSmall || row.imageUrl };
 }
 
 /**

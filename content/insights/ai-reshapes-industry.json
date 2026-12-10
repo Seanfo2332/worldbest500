@@ -1,0 +1,30 @@
+{
+  "slug": "ai-reshapes-industry",
+  "category": "行业洞察",
+  "title": "人工智能重塑产业版图:科技企业的新一轮竞赛",
+  "summary": "生成式人工智能的规模化落地,正在重新划定科技企业之间的竞争边界。算力基础设施的资本开支强度、专有模型的训练数据质量,以及企业级应用的落地速度,已取代传统的用户规模指标,成为衡量科技企业长期竞争力的新维度。本期榜单中,多家企业的行业影响力评分因人工智能相关业务的收入贡献而显著提升,这一趋势预计将在未来数个评选周期中持续加强。",
+  "metaTitle": "人工智能重塑产业版图:科技企业的新一轮竞赛",
+  "metaDescription": "生成式人工智能的规模化落地,正在重新划定科技企业之间的竞争边界。算力基础设施的资本开支强度、专有模型的训练数据质量,以及企业级应用的落地速度,已取代传统的用户规模指标,成为衡量科技企业长期竞争力的新维度。本期榜单中,多家企业的行业影响力评分因人工智能相关业务的收入贡献而显著提升,这一趋势预计将在未来数个评选周期中持续加强。",
+  "body": "生成式人工智能的规模化落地,正在重新划定科技企业之间的竞争边界。算力基础设施的资本开支强度、专有模型的训练数据质量,以及企业级应用的落地速度,已取代传统的用户规模指标,成为衡量科技企业长期竞争力的新维度。本期榜单中,多家企业的行业影响力评分因人工智能相关业务的收入贡献而显著提升,这一趋势预计将在未来数个评选周期中持续加强。\n半导体与云基础设施供应商在本轮转型中占据了不成比例的优势份额,高性能算力的需求持续超过供给。与此同时,成功将人工智能能力嵌入现有企业级产品(而非另行推出独立人工智能工具)的软件企业,展现出更强的收入留存与客户扩张能力,这一模式在本期评选方法论中于行业影响力维度获得了更高权重。\n这一竞争差距并不局限于科技企业。从银行业到制造业,传统行业也开始报告因人工智能应用带来的可衡量生产力提升,编辑委员会预计这一跨行业渗透趋势将在未来榜单中成为独立追踪类别。",
+  "image": {
+    "src": "/images/insights/ai-reshapes-industry.webp",
+    "small": "/images/insights/ai-reshapes-industry-640.webp",
+    "width": 1536,
+    "height": 1024,
+    "alt": "人工智能重塑产业版图:科技企业的新一轮竞赛"
+  },
+  "published": "2025-05-12",
+  "modified": "2025-05-12",
+  "createdAt": "2025-05-12T23:58:00.000Z",
+  "english": {
+    "of": "62b86bdeac3009f94de96682eb800287394ea6e9",
+    "category": "Industry Insights",
+    "title": "AI Reshapes Industry Landscape: A New Round of Competition Among Tech Giants",
+    "excerpt": "The large-scale deployment of generative AI is redrawing the competitive boundaries between technology companies. Capital-expenditure intensity in compute infrastructure, the quality of proprietary training data, and the speed of enterprise-grade deployment have overtaken traditional user-scale metrics as the defining measures of long-term competitiveness. Several companies in this year's ranking saw their industry-influence scores rise meaningfully on the strength of AI-related revenue contribution, a trend our committee expects to intensify over the coming evaluation cycles.",
+    "body": [
+      "The large-scale deployment of generative AI is redrawing the competitive boundaries between technology companies. Capital-expenditure intensity in compute infrastructure, the quality of proprietary training data, and the speed of enterprise-grade deployment have overtaken traditional user-scale metrics as the defining measures of long-term competitiveness. Several companies in this year's ranking saw their industry-influence scores rise meaningfully on the strength of AI-related revenue contribution, a trend our committee expects to intensify over the coming evaluation cycles.",
+      "Semiconductor and cloud infrastructure providers have captured a disproportionate share of this shift, as demand for high-performance compute continues to outpace supply. At the same time, software companies that have successfully embedded AI capabilities into existing enterprise products, rather than launching standalone AI tools, have shown stronger revenue retention and customer expansion, a pattern our methodology now weighs more heavily under the industry-influence dimension.",
+      "The competitive gap is not limited to technology companies. Traditional industries from banking to manufacturing are beginning to report measurable productivity gains from AI adoption, and our editorial committee expects this cross-industry diffusion to become a distinct tracking category in future editions of the ranking."
+    ]
+  }
+}

@@ -13,11 +13,9 @@ module.exports = Object.freeze({
   published: { file: 'src/data/published-insights.json', global: null },
   articleUrl: (slug) => `/insights/${slug}`,
   category: '企业聚焦',
-  // The pieces written into the website: src/data/insights.ts and src/data/cover-stories.ts.
-  builtinSlugs: [
-    '2025-trends', 'ai-reshapes-industry', 'apple-moat', 'energy-transition',
-    'apple-ecosystem-moat', 'saudi-aramco-low-carbon', 'tsmc-supply-chain',
-  ],
+  // The cover stories (src/data/cover-stories.ts) also live under /insights/, so a new article may not take them.
+  // The 4 insights that used to be written into the code are /admin records since 2026-12-09.
+  builtinSlugs: ['apple-ecosystem-moat', 'saudi-aramco-low-carbon', 'tsmc-supply-chain'],
   limits: { title: 120, summary: 200, metaTitle: 80, metaDescription: 200, content: 60000 },
   summaryPreview: { characters: 80, wholeWords: false },
   suggestions: {

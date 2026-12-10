@@ -12,7 +12,10 @@ const MAX_PHOTO_SIDE = 10000;
 const BUILTIN_SLUGS = new Set(site.builtinSlugs);
 const DEFAULT_CATEGORY = site.category;
 // Parts of an article the editor does not show (older articles have them). An edit must keep them.
-const KEPT_EXTRAS = ['category', 'standfirst', 'faq', 'table', 'source', 'createdAt'];
+// The articles that used to be written into the website's code carry their public sources, related links and how
+// their page was drawn ('page': the summary under the title, the photo described as an AI-generated illustration,
+// the picture made for sharing the article) and, on a two-language website, their 'english' version.
+const KEPT_EXTRAS = ['category', 'standfirst', 'faq', 'table', 'source', 'sources', 'links', 'page', 'english', 'createdAt'];
 const keptExtras = (record) => Object.fromEntries(KEPT_EXTRAS.filter((key) => key in record).map((key) => [key, record[key]]));
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const IMAGE_PATH_PATTERN = /^\/images\/insights\/[a-z0-9]+(?:-[a-z0-9]+)*(?:-640)?\.(?:webp|jpg)$/;
@@ -163,7 +166,14 @@ function planUpdate({ input, existing, now = new Date() }) {
   const image = input.photo
     ? { ...imagePaths(slug, input.photo.ext), width: input.photo.width, height: input.photo.height, alt }
     : { ...existing.image, alt };
-  const record = { slug, ...keptExtras(existing), ...textFields(input), image, published: existing.published, modified: todayInKualaLumpur(now) };
+  const extras = keptExtras(existing);
+  // A newly uploaded photo is the editor's own: it is no longer described as the site's AI-generated illustration,
+  // and the sharing picture made for the old photo no longer fits it.
+  if (input.photo && extras.page) {
+    const { ogImage, ...page } = extras.page;
+    extras.page = page.illustration ? { ...page, illustration: false } : page;
+  }
+  const record = { slug, ...extras, ...textFields(input), image, published: existing.published, modified: todayInKualaLumpur(now) };
   const upserts = [{ path: recordPath(slug), content: toJson(record) }, ...(input.photo ? photoUpserts(slug, input.photo) : [])];
   const replacedOldType = input.photo && image.src !== existing.image.src;
   return { record, upserts, deletes: replacedOldType ? [repoPath(existing.image.src), repoPath(existing.image.small)] : [] };

@@ -7,17 +7,22 @@ import { getRelatedArticles, type Article } from "@/lib/articles";
 import { ArticleBlocks } from "./ArticleBlocks";
 import { Reveal } from "./Reveal";
 
+/** What a "related" card shows. */
+export type RelatedItem = Pick<Article, "slug" | "category" | "categoryEn" | "title" | "titleEn">;
+
 interface ArticleDetailProps {
   article: Article;
+  /** Chosen on the server, where the articles from /admin are known; otherwise the built-in pieces. */
+  related?: RelatedItem[];
 }
 
 const RELATED_COUNT = 3;
 
-export function ArticleDetail({ article }: ArticleDetailProps) {
+export function ArticleDetail({ article, related: chosen }: ArticleDetailProps) {
   const { lang, t } = useLanguage();
   const isEn = lang === "en";
   const prefix = isEn ? "/en" : "";
-  const related = getRelatedArticles(article.slug, RELATED_COUNT);
+  const related = chosen ?? getRelatedArticles(article.slug, RELATED_COUNT);
 
   return (
     <article className="px-6 pb-20 pt-32 md:px-10 md:pt-40">

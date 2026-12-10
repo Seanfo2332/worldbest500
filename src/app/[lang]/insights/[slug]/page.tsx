@@ -5,9 +5,20 @@ import type { Lang } from "@/lib/i18n";
 import { buildLocaleMetadata, SITE_URL } from "@/lib/metadata";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { ArticleDetail } from "@/components/ArticleDetail";
-import { findArticleBySlug, getAllArticleSlugs } from "@/lib/articles";
-import { findPublishedArticle, publishedSlugs } from "@/lib/publishedInsights";
+import { ArticleDetail, type RelatedItem } from "@/components/ArticleDetail";
+import { findArticleBySlug, getAllArticleSlugs, getRelatedArticles } from "@/lib/articles";
+import { allInsightCards, findPublishedArticle, publishedSlugs } from "@/lib/publishedInsights";
+
+const RELATED_COUNT = 3;
+
+/** The newest other insights (all managed in /admin), then the cover stories. */
+function relatedTo(slug: string): RelatedItem[] {
+  const insights = allInsightCards()
+    .map((card) => ({ ...card, slug: card.href.replace(/^\/insights\//, "") }))
+    .filter((card) => card.slug !== slug);
+  const pick = ({ slug: s, category, categoryEn, title, titleEn }: RelatedItem): RelatedItem => ({ slug: s, category, categoryEn, title, titleEn });
+  return [...insights, ...getRelatedArticles(slug, RELATED_COUNT)].slice(0, RELATED_COUNT).map(pick);
+}
 
 // Every article is known when the website is built (saving in /admin starts a new build), so all
 // pages are pre-rendered and any other address is "not found".
@@ -88,7 +99,7 @@ export default async function ArticlePage({
       />
       <Header />
       <main className="flex-1">
-        <ArticleDetail article={article} />
+        <ArticleDetail article={article} related={relatedTo(slug)} />
       </main>
       <Footer />
     </div>

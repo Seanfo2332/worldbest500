@@ -2,6 +2,7 @@
 // Runs at every deployment: turns content/insights/*.json (saved by /admin) into the one file the public
 // article pages read (site.published.file). A damaged article file stops the deployment, so the
 // previous version of the website stays online instead of an article quietly disappearing.
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parseRecord, newestFirst } = require('../api/_lib/articles.js');
@@ -32,6 +33,45 @@ function layOut(content) {
 }
 
 const webAddress = (value) => (typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null);
+const plainText = (value) => (typeof value === 'string' ? value.trim() : '');
+// A file of this website: one leading slash (two would name another server), no query.
+const ownFile = (value) => (typeof value === 'string' && /^\/(?!\/)[A-Za-z0-9._\/-]+$/.test(value) ? value : null);
+// A page of this website: one leading slash (two would name another server).
+const ownPage = (value) => (typeof value === 'string' && /^\/(?!\/)[A-Za-z0-9._~/?=&#-]*$/.test(value) ? value : null);
+
+// The public sources an article was compiled from; only ordinary web addresses are kept.
+function sourcesOf(record) {
+  if (!Array.isArray(record.sources)) return [];
+  return record.sources
+    .map((source) => ({
+      publisher: plainText(source && source.publisher),
+      title: plainText(source && source.title),
+      url: webAddress(source && source.url),
+      ...(plainText(source && source.date) ? { date: plainText(source.date) } : {}),
+    }))
+    .filter((source) => source.title && source.url);
+}
+
+// "Further reading" links under the article; only pages of this website or ordinary web addresses.
+function linksOf(record) {
+  if (!Array.isArray(record.links)) return [];
+  return record.links
+    .map((link) => ({ label: plainText(link && link.label), href: ownPage(link && link.href) || webAddress(link && link.href) }))
+    .filter((link) => link.label && link.href);
+}
+
+// The English version of an article imported with one (a two-language website). It describes the Chinese text it
+// was translated from by a fingerprint, and is shown only while the Chinese title and text are still that text:
+// once they are edited in /admin, the English page falls back to the Chinese, as for every article from /admin.
+function englishOf(record) {
+  const english = record.english;
+  if (!english || typeof english !== 'object') return null;
+  const now = crypto.createHash('sha1').update([record.title, record.body].join(String.fromCharCode(10))).digest('hex');
+  if (english.of !== now) return null;
+  const body = Array.isArray(english.body) ? english.body.map(plainText).filter(Boolean) : [];
+  const title = plainText(english.title);
+  return title && body.length ? { category: plainText(english.category), title, excerpt: plainText(english.excerpt), body } : null;
+}
 
 function toPublicArticle(record) {
   const source = record.source || {};
@@ -52,6 +92,13 @@ function toPublicArticle(record) {
     imageAlt: record.image.alt || record.title,
     sourceUrl: webAddress(source.url),
     sourceName: source.name || null,
+    sources: sourcesOf(record),
+    links: linksOf(record),
+    // How the older articles' pages were drawn (see KEPT_EXTRAS in api/_lib/articles.js).
+    deck: Boolean(record.page && record.page.deck === true),
+    illustration: Boolean(record.page && record.page.illustration === true),
+    ogImage: ownFile(record.page && record.page.ogImage),
+    english: englishOf(record),
   };
 }
 

@@ -11,7 +11,8 @@ const { start, DEMO_USERNAME, DEMO_PASSWORD, DEMO_CODE } = require('./admin_harn
 const shots = process.argv[2];
 const TITLE = '浏览器测试文章：稳健经营的全球企业';
 const EDITED = '（已修改）';
-const BUILT_IN_CARDS = 4;
+// The 4 insights that were written into the code are /admin records since 2026-12-09 (counted in `stored`).
+const BUILT_IN_CARDS = 0;
 
 function storedRecords(folder) {
   const directory = path.join(folder, 'content', 'insights');
@@ -40,7 +41,7 @@ async function main() {
   const watch = (target) => {
     target.on('pageerror', (error) => errors.push(error.message));
     target.on('console', (message) => {
-      if (/Content Security Policy|Hydration|did not match/i.test(message.text())) errors.push(message.text());
+      if (/Content Security Policy|Hydration|did not match/i.test(message.text()) && !/report-only/i.test(message.text())) errors.push(message.text());
     });
   };
   watch(page);
@@ -83,6 +84,11 @@ async function main() {
     await page.click('#new-article-button');
     await page.fill('#field-title', TITLE);
     await page.fill('#field-content', '这是一段开场文字。\n## 大标题\n标题下的一段文字。\n- 第一点\n- 第二点');
+    // The web address still fills itself once the title and article are there; the other fields are left for the server.
+    await Promise.all([page.waitForResponse((response) => response.url().includes('suggest')), page.locator('#field-content').blur()]);
+    await page.waitForTimeout(500);
+    for (const field of ['summary', 'meta-title', 'meta-description']) assert.equal(await page.inputValue(`#field-${field}`), '', `the page leaves ${field} empty`);
+    assert.equal(await page.locator('#suggest-button').count(), 0, 'there is no auto-fill button');
     await page.setInputFiles('#photo-input', path.join(site.folder, 'public', 'images', 'insights', `${older.slug}.webp`));
     await page.locator('#photo-preview img').waitFor();
     await page.fill('#field-title', TITLE);

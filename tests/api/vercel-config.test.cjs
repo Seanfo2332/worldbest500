@@ -75,6 +75,7 @@ test('the generated article file is not kept in git, and the pages read it', () 
 test('a new article cannot take the address of a piece written into the website', () => {
   const written = [read('src', 'data', 'insights.ts'), read('src', 'data', 'cover-stories.ts')].join('\n');
   const addresses = [...written.matchAll(/href: "\/insights\/([a-z0-9-]+)"/g)].map((match) => match[1]);
-  assert.equal(addresses.length, 7);
+  // Only the 3 cover stories: the 4 insights written into the code became /admin records on 2026-12-09.
+  assert.equal(addresses.length, 3);
   assert.deepEqual([...site.builtinSlugs].sort(), addresses.sort());
 });
